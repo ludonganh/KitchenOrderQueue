@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kitchen Order Queue - an Operating Systems FIFO and bounded-buffer simulation.">
+    <title>Kitchen Order Queue | OS Hackathon</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="#dashboard" aria-label="Kitchen Order Queue home">
+                <span class="brand-mark">KQ</span>
+                <span class="brand-copy">
+                    <strong>Kitchen Queue</strong>
+                    <small>OS HACKATHON</small>
+                </span>
+            </a>
+
+            <div class="sidebar-label">WORKSPACE</div>
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <a class="nav-link active" href="#dashboard"><span class="nav-icon">▦</span> Dashboard</a>
+                <a class="nav-link" href="#counter-title"><span class="nav-icon">▤</span> Order Counter</a>
+                <a class="nav-link" href="#waiting-title"><span class="nav-icon">◷</span> Waiting Queue</a>
+                <a class="nav-link" href="#kitchen-title"><span class="nav-icon">♨</span> Kitchen</a>
+                <a class="nav-link" href="#completed-title"><span class="nav-icon">✓</span> Completed Orders</a>
+            </nav>
+
+            <div class="sidebar-spacer"></div>
+
+            <section class="sidebar-info" aria-label="Project information">
+                <span class="sidebar-info-icon">i</span>
+                <strong>Simulation rules</strong>
+                <p>Maximum 3 orders on the counter. Orders are served in FIFO order.</p>
+            </section>
+
+            <div class="profile-card">
+                <div class="avatar">524</div>
+                <div>
+                    <strong>Student Project</strong>
+                    <small>ID: 524V0013</small>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content" id="dashboard">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">OPERATING SYSTEMS / PRACTICAL HACKATHON</p>
+                    <h1>Kitchen Order Queue</h1>
+                    <p class="page-subtitle">Monitor incoming orders and manage kitchen resources.</p>
+                </div>
+                <button id="restart-button" class="button button-secondary" type="button">
+                    <span aria-hidden="true">↻</span> Restart <kbd>R</kbd>
+                </button>
+            </header>
+
+            <section class="instructions panel" aria-labelledby="instructions-title">
+                <div class="instructions-icon" aria-hidden="true">i</div>
+                <div>
+                    <h2 id="instructions-title">How the simulation works</h2>
+                    <p>
+                        Create customer orders. The counter stores up to <strong>3 orders</strong>;
+                        additional orders wait in FIFO order. The kitchen takes the oldest counter
+                        order and processes it for <strong>5 seconds</strong>.
+                    </p>
+                </div>
+            </section>
+
+            <section class="control-panel panel" aria-labelledby="controls-title">
+                <div class="section-heading control-heading">
+                    <div>
+                        <p class="eyebrow">QUICK ACTIONS</p>
+                        <h2 id="controls-title">Order Management</h2>
+                    </div>
+                    <span class="live-indicator" id="live-indicator"><span></span><em id="live-text">Simulation ready</em></span>
+                </div>
+                <div class="control-actions">
+                    <button id="create-order-button" class="button button-primary" type="button">
+                        <span aria-hidden="true">＋</span> Create Order <kbd>N</kbd>
+                    </button>
+                    <button id="take-order-button" class="button button-accent" type="button" disabled>
+                        <span aria-hidden="true">♨</span> Kitchen Takes Next <kbd>T</kbd>
+                    </button>
+                </div>
+                <p id="system-message" class="system-message" role="status" aria-live="polite">
+                    System ready. Create an order to begin.
+                </p>
+            </section>
+
+            <section class="statistics-grid" aria-label="Simulation statistics">
+                <article class="stat-card panel stat-counter">
+                    <div class="stat-topline"><span class="stat-icon">▤</span><span class="stat-label">Counter Occupancy</span></div>
+                    <strong id="counter-stat" class="stat-value">0 <small>/ 3</small></strong>
+                    <span class="stat-footnote">Available counter capacity</span>
+                </article>
+                <article class="stat-card panel stat-waiting">
+                    <div class="stat-topline"><span class="stat-icon">◷</span><span class="stat-label">Waiting Orders</span></div>
+                    <strong id="waiting-stat" class="stat-value">0</strong>
+                    <span class="stat-footnote">Orders outside the counter</span>
+                </article>
+                <article class="stat-card panel stat-completed">
+                    <div class="stat-topline"><span class="stat-icon">✓</span><span class="stat-label">Completed Orders</span></div>
+                    <strong id="completed-stat" class="stat-value">0</strong>
+                    <span class="stat-footnote">Successfully processed</span>
+                </article>
+            </section>
+
+            <div class="workspace-grid">
+                <section class="panel counter-panel" aria-labelledby="counter-title">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">BOUNDED BUFFER · CAPACITY 3</p>
+                            <h2 id="counter-title">Order Counter</h2>
+                        </div>
+                        <span id="counter-capacity" class="status-pill status-neutral">0 / 3 occupied</span>
+                    </div>
+                    <div id="counter-slots" class="counter-slots">
+                        <div class="empty-slot"><span class="slot-number">01</span><span class="slot-state">Empty</span></div>
+                        <div class="empty-slot"><span class="slot-number">02</span><span class="slot-state">Empty</span></div>
+                        <div class="empty-slot"><span class="slot-number">03</span><span class="slot-state">Empty</span></div>
+                    </div>
+                </section>
+
+                <section class="panel waiting-panel" aria-labelledby="waiting-title">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">FIFO BUFFER</p>
+                            <h2 id="waiting-title">Waiting Queue</h2>
+                        </div>
+                        <span id="waiting-count" class="status-pill status-waiting">0 waiting</span>
+                    </div>
+                    <div id="waiting-list" class="order-list empty-state">
+                        No waiting orders.
+                    </div>
+                </section>
+            </div>
+
+            <div class="lower-grid">
+                <section class="panel kitchen-panel" aria-labelledby="kitchen-title">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">CONSUMER · SINGLE PROCESS</p>
+                            <h2 id="kitchen-title">Kitchen Status</h2>
+                        </div>
+                        <span id="kitchen-status" class="status-pill status-idle">IDLE</span>
+                    </div>
+                    <div id="kitchen-content" class="kitchen-content">
+                        <div class="kitchen-visual" aria-hidden="true">♨</div>
+                        <div>
+                            <p class="kitchen-main-message">Kitchen is ready.</p>
+                            <p class="muted-text">Take an order from the counter to start processing.</p>
+                        </div>
+                    </div>
+                    <div class="progress-meta"><span>Processing progress</span><span id="processing-time-label">0 / 5 sec</span></div>
+                    <div class="progress-track" aria-label="Order processing progress">
+                        <div id="processing-progress" class="progress-fill"></div>
+                    </div>
+                </section>
+
+                <section class="panel completed-panel" aria-labelledby="completed-title">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">PROCESSING HISTORY</p>
+                            <h2 id="completed-title">Completed Orders</h2>
+                        </div>
+                    </div>
+                    <div id="completed-list" class="order-list empty-state">
+                        No completed orders yet.
+                    </div>
+                </section>
+            </div>
+
+            <footer class="app-footer">
+                <span>Kitchen Order Queue <span class="footer-dot">•</span> Student ID: 524V0013</span>
+                <span>Producer–Consumer <span class="footer-dot">•</span> Bounded Buffer <span class="footer-dot">•</span> FIFO</span>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>
